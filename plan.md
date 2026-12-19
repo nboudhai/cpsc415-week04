@@ -404,4 +404,28 @@ for parallelism — drafting `questions.json` while writing the
 indexer — is blocked on the indexer running first, so it isn't real
 parallelism.
 
+## Questions asked before approval
+
+Asked in the agent session on 2026-10-18, before the "Approve plan" commit (692851e).
+
+0. First, a correction: after spec.md moved to OpenRouter, the draft plan still named
+   sentence-transformers, BAAI/bge-small-en-v1.5 and claude-haiku-4-5. The agent fixed
+   the plan and the leftover references in spec.md.
+
+1. **"What could break in step 3 (the asker) with the OpenRouter setup, and how would I
+   notice it?"** Risks grew from 12 to 18 entries (embedding endpoint errors, chat
+   response surprises, prompt construction, output formatting, provider drift). The one
+   that changed the design: if the index and the question are embedded with different
+   models, cosine similarity still runs but ranks unrelated chunks, and nothing errors.
+   It is now flagged as the highest-impact silent failure, with the mitigation that
+   index.json stores the embedding model name and the asker refuses to run if it differs.
+   ask.py implements that check.
+
+2. **"What does the proof step actually run, and what output means it worked?"** I had the
+   agent answer by rewriting Proof. The draft said things like "prints an answer that is
+   grounded in the corpus", with no command or pass condition. Proof steps 1-5 now give
+   exact PowerShell commands, expected exit codes, and checks: index.json's shape with
+   1536-number embeddings, exactly 5 chunk lines matching the score-and-path format, and a
+   case-sensitive comparison of the first line with the refusal string.
+
 **Approved by:** Nadia Boudhaim Maguire
